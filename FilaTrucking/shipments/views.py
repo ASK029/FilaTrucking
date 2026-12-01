@@ -25,6 +25,7 @@ from django.views.generic import (
 )
 from django.views import View
 
+from FilaTrucking.mixins import ConfirmDeleteMixin
 from FilaTrucking.params import date_param
 
 logger = logging.getLogger(__name__)
@@ -76,10 +77,22 @@ class ShipmentUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy("shipment_list")
 
 
-class ShipmentDeleteView(LoginRequiredMixin, DeleteView):
+class ShipmentDeleteView(ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "shipment"
     model = Shipment
-    template_name = "shipments/shipment_confirm_delete.html"
     success_url = reverse_lazy("shipment_list")
+
+    def get_cancel_url(self):
+        return reverse_lazy("shipment_detail", kwargs={"pk": self.object.pk})
+
+    def form_valid(self, form):
+        # A shipment that is on an invoice must not vanish: its invoice line would silently lose the link (QA-055).
+        line = InvoiceLineItem.objects.filter(shipment=self.object).select_related("invoice").first()
+        if line is not None or self.object.status == ShipmentStatus.INVOICED:
+            where = f" invoice #{line.invoice_id}" if line else " an invoice"
+            messages.error(self.request, f"This shipment is on{where}. Remove it from the invoice first, then delete it.")
+            return redirect("shipment_detail", pk=self.object.pk)
+        return super().form_valid(form)
 
 
 class InvoiceListView(LoginRequiredMixin, ListView):
@@ -482,10 +495,13 @@ class ExpenseUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy("expense_list")
 
 
-class ExpenseDeleteView(LoginRequiredMixin, DeleteView):
+class ExpenseDeleteView(ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "expense"
     model = Expense
-    template_name = "shipments/expense_confirm_delete.html"
     success_url = reverse_lazy("expense_list")
+
+    def get_cancel_url(self):
+        return reverse_lazy("expense_list")
 
 
 # ============================================================================

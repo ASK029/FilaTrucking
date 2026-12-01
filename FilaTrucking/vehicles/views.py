@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from FilaTrucking.mixins import ProtectedDeleteMixin
+from FilaTrucking.mixins import ConfirmDeleteMixin, ProtectedDeleteMixin
 from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import redirect, render
@@ -94,20 +94,26 @@ class VehicleUpdateView(VehicleDocumentsMixin, LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy("vehicle_list")
 
 
-class VehicleDocumentDeleteView(LoginRequiredMixin, DeleteView):
+class VehicleDocumentDeleteView(ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "document"
     model = VehicleDocument
-    template_name = "vehicles/vehicle_document_confirm_delete.html"
+
+    def get_cancel_url(self):
+        return reverse_lazy("vehicle_detail", kwargs={"pk": self.object.vehicle_id})
 
     def get_success_url(self):
         return reverse_lazy("vehicle_detail", kwargs={"pk": self.object.vehicle_id})
 
 
-class VehicleDeleteView(ProtectedDeleteMixin, LoginRequiredMixin, DeleteView):
+class VehicleDeleteView(ProtectedDeleteMixin, ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "truck"
     protected_message = "This truck has IFTA, maintenance, expense or shipment history and cannot be deleted. Set its status to Retired instead."
     protected_redirect = "vehicle_detail"
     model = Vehicle
-    template_name = "vehicles/vehicle_confirm_delete.html"
     success_url = reverse_lazy("vehicle_list")
+
+    def get_cancel_url(self):
+        return reverse_lazy("vehicle_detail", kwargs={"pk": self.object.pk})
 
 
 class IFTAMilesCreateView(LoginRequiredMixin, CreateView):
@@ -276,10 +282,31 @@ class MaintenanceUpdateView(LoginRequiredMixin, UpdateView):
     success_url = reverse_lazy("maintenance_list")
 
 
-class MaintenanceDeleteView(LoginRequiredMixin, DeleteView):
+class MaintenanceDeleteView(ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "maintenance log"
     model = Maintenance
-    template_name = "vehicles/maintenance_confirm_delete.html"
     success_url = reverse_lazy("maintenance_list")
+
+    def get_cancel_url(self):
+        return reverse_lazy("maintenance_list")
+
+    def get_object_label(self):
+        return f"{self.object.vehicle} – {self.object.date:%m/%d/%Y}"
+
+    def get_delete_text(self):
+        kind = f" ({self.object.type})" if self.object.type else ""
+        return f"Are you sure you want to permanently delete this maintenance record for {self.object.vehicle}{kind}?"
+
+
+class IFTADeleteView(ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    """Remove a wrong miles/gallons entry (QA-055). The monthly report is recalculated from the remaining rows."""
+
+    delete_label = "IFTA entry"
+    model = IFTAMileage
+    success_url = reverse_lazy("ifta_log_list")
+
+    def get_cancel_url(self):
+        return reverse_lazy("ifta_log_list")
 
 
 from django.contrib import messages

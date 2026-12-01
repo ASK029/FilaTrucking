@@ -542,6 +542,29 @@ def whatsapp_update_options(request):
 
 @csrf_exempt
 @require_POST
+def whatsapp_purge(request):
+    """Delete stored WhatsApp data on request (QA-055): target "logs" = the activity log, "messages" = the raw message
+    texts. Shipments created from those messages are kept (the link is SET_NULL)."""
+    if not check_auth(request):
+        return JsonResponse(UNAUTHORIZED, status=401)
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    target = data.get("target") if isinstance(data, dict) else None
+    if target == "logs":
+        deleted, _ = WhatsAppLog.objects.all().delete()
+        WhatsAppLog.objects.create(level=WhatsAppLog.LogLevel.INFO, message=f"Activity log cleared ({deleted} entries)")
+    elif target == "messages":
+        deleted, _ = WhatsAppMessage.objects.all().delete()
+        WhatsAppLog.objects.create(level=WhatsAppLog.LogLevel.INFO, message=f"Stored messages deleted ({deleted})")
+    else:
+        return JsonResponse({"error": 'target must be "logs" or "messages"'}, status=400)
+    return JsonResponse({"status": "success", "target": target, "deleted": deleted})
+
+
+@csrf_exempt
+@require_POST
 def whatsapp_sync_groups(request):
     """Endpoint for sidecar to POST group list to Django."""
     if not check_auth(request):

@@ -145,6 +145,11 @@
                     Statement</a>
             </li>
             <li>
+                <a href="{% url 'saved_statements' %}"
+                    class="block py-1.5 text-sm {% if url_name == 'saved_statements' %}text-brand-light font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">Saved
+                    Statements</a>
+            </li>
+            <li>
                 <a href="{% url 'ifta_report' %}"
                     class="block py-1.5 text-sm {% if url_name == 'ifta_report' %}text-brand-light font-semibold{% else %}text-slate-400 hover:text-slate-200{% endif %}">IFTA
                     Report</a>

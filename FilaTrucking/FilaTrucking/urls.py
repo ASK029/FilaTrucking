@@ -37,6 +37,8 @@ urlpatterns = [
     path("invoices/", include("shipments.urls")),
     path("expenses/", include("shipments.expense_urls")),
     path("settings/", include("shipments.settings_urls")),
+    path("reports/financial/saved/", project_views.saved_statements, name="saved_statements"),
+    path("reports/financial/saved/<int:pk>/delete/", project_views.saved_statement_delete, name="saved_statement_delete"),
     path(
         "reports/financial/monthly/",
         project_views.monthly_statement,

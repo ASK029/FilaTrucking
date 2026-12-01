@@ -7,11 +7,12 @@ from decimal import Decimal
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db.models import Max, Sum
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 from celery.schedules import crontab
 
-from shipments.models import Expense, ExpenseCategory, Invoice, InvoiceStatus, Shipment, ShipmentStatus
+from django.views.decorators.http import require_POST
+from shipments.models import Expense, ExpenseCategory, FinancialStatement, Invoice, InvoiceStatus, Shipment, ShipmentStatus
 from vehicles.models import Maintenance, Vehicle
 from shipments.tasks import generate_monthly_statement
 from vehicles.tasks import sync_gomotive_data
@@ -251,6 +252,22 @@ def _paid_invoices_in_range(start_date, end_date):
         status=InvoiceStatus.PAID,
         paid_at__range=(start_date, end_date),
     )
+
+
+@login_required
+def saved_statements(request):
+    """Stored statement snapshots written by the scheduled tasks, with a Delete button each (QA-055)."""
+    return render(request, "reports/saved_statements.html", {"statements": FinancialStatement.objects.all()})
+
+
+@login_required
+@require_POST
+def saved_statement_delete(request, pk):
+    statement = get_object_or_404(FinancialStatement, pk=pk)
+    label = str(statement)
+    statement.delete()
+    messages.success(request, f"{label} deleted. The scheduler recreates it on its next run for that period.")
+    return redirect("saved_statements")
 
 
 @login_required

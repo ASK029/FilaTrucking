@@ -3,11 +3,13 @@ from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
+    DeleteView,
     DetailView,
     ListView,
     UpdateView,
 )
 
+from FilaTrucking.mixins import ConfirmDeleteMixin, ProtectedDeleteMixin
 from .models import Customer
 from .forms import CustomerForm
 
@@ -49,3 +51,14 @@ class CustomerUpdateView(LoginRequiredMixin, UpdateView):
     form_class = CustomerForm
     success_url = reverse_lazy("customer_list")
 
+
+
+class CustomerDeleteView(ProtectedDeleteMixin, ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "customer"
+    protected_message = "This customer has shipments or invoices and cannot be deleted."
+    protected_redirect = "customer_detail"
+    model = Customer
+    success_url = reverse_lazy("customer_list")
+
+    def get_cancel_url(self):
+        return reverse_lazy("customer_detail", kwargs={"pk": self.object.pk})

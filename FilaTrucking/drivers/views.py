@@ -1,5 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from FilaTrucking.mixins import ProtectedDeleteMixin
+from FilaTrucking.mixins import ConfirmDeleteMixin, ProtectedDeleteMixin
 from django.db import transaction
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -111,17 +111,23 @@ class DriverUpdateView(LoginRequiredMixin, UpdateView):
             return self.render_to_response(self.get_context_data(form=form))
 
 
-class DriverDeleteView(ProtectedDeleteMixin, LoginRequiredMixin, DeleteView):
+class DriverDeleteView(ProtectedDeleteMixin, ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "driver"
     protected_message = "This driver has shipments or expenses (driver pay) and cannot be deleted. Set the driver to Inactive instead."
     protected_redirect = "driver_detail"
     model = Driver
-    template_name = "drivers/driver_confirm_delete.html"
     success_url = reverse_lazy("driver_list")
 
+    def get_cancel_url(self):
+        return reverse_lazy("driver_detail", kwargs={"pk": self.object.pk})
 
-class DriverDocumentDeleteView(LoginRequiredMixin, DeleteView):
+
+class DriverDocumentDeleteView(ConfirmDeleteMixin, LoginRequiredMixin, DeleteView):
+    delete_label = "document"
     model = DriverDocument
-    template_name = "drivers/driver_document_confirm_delete.html"
+
+    def get_cancel_url(self):
+        return reverse_lazy("driver_detail", kwargs={"pk": self.object.driver_id})
 
     def get_success_url(self):
         return reverse_lazy("driver_detail", kwargs={"pk": self.object.driver_id})

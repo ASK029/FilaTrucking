@@ -3,6 +3,41 @@ from django.db.models import ProtectedError
 from django.shortcuts import redirect
 
 
+class ConfirmDeleteMixin:
+    """Shared look and feedback for every DeleteView (QA-055): one confirm page (templates/confirm_delete.html),
+    a title/text taken from the view, a Cancel link and a flash message after the delete.
+
+    Set ``delete_label`` ("customer"), optionally ``delete_warning`` and override ``get_cancel_url``.
+    """
+
+    template_name = "confirm_delete.html"
+    delete_label = "record"
+    delete_warning = "This action cannot be undone."
+
+    def get_cancel_url(self):
+        raise NotImplementedError
+
+    def get_object_label(self):
+        return str(self.object)
+
+    def get_delete_text(self):
+        return f"Are you sure you want to permanently delete {self.delete_label} “{self.get_object_label()}”?"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["delete_title"] = f"Delete {self.delete_label}?"
+        context["delete_text"] = self.get_delete_text()
+        context["delete_warning"] = self.delete_warning
+        context["cancel_url"] = self.get_cancel_url()
+        return context
+
+    def form_valid(self, form):
+        label = f"{self.delete_label[:1].upper()}{self.delete_label[1:]} “{self.get_object_label()}”"
+        response = super().form_valid(form)
+        messages.success(self.request, f"{label} deleted.")
+        return response
+
+
 class ProtectedDeleteMixin:
     """For DeleteViews of records that other records point to with on_delete=PROTECT (QA-039).
 

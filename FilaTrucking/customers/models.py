@@ -1,6 +1,5 @@
 from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
-from django.core.exceptions import ValidationError
 
 
 class Customer(models.Model):
@@ -26,8 +25,3 @@ class Customer(models.Model):
 
     def __str__(self) -> str:
         return self.name
-
-    def delete(self, *args, **kwargs):
-        if self.shipment_set.exists() or self.invoices.exists():
-            raise ValidationError("Cannot delete a customer that has shipments or invoices.")
-        return super().delete(*args, **kwargs)

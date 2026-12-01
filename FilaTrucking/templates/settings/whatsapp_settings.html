@@ -221,6 +221,12 @@
                         </svg>
                         Recent Activity ({{ logs|length }})
                     </h2>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <button type="button" data-purge="logs"
+                            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition">Clear activity log</button>
+                        <button type="button" data-purge="messages"
+                            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition">Delete stored messages</button>
+                    </div>
                     
                     {% if logs %}
                         <div class="space-y-2 max-h-80 overflow-y-auto font-mono text-xs">
@@ -382,6 +388,23 @@ document.getElementById('accept-own-messages').addEventListener('change', functi
         alert('Could not save this setting. Please try again.');
     });
 });
+
+// Clear the activity log / delete the raw stored messages (QA-055). Shipments made from the messages stay.
+const PURGE_TEXT = {
+    logs: 'Clear the whole activity log? This cannot be undone.',
+    messages: 'Delete all stored WhatsApp message texts? Shipments created from them are kept. This cannot be undone.',
+};
+document.querySelectorAll('[data-purge]').forEach(btn => btn.addEventListener('click', () => {
+    const target = btn.dataset.purge;
+    if (!confirm(PURGE_TEXT[target])) return;
+    postJSON('{% url "api_whatsapp_purge" %}', { target })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(() => location.reload())
+    .catch(err => {
+        console.error('Error deleting data:', err);
+        alert('Could not delete this data. Please try again.');
+    });
+}));
 
 // Live status: the old code fetched the status every 3 s and threw the answer away. Reload the page when the
 // connection state or the pairing QR changes, so the QR appears and disappears without a manual refresh.

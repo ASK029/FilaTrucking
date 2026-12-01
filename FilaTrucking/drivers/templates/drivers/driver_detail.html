@@ -17,13 +17,15 @@
     </div>
     <p class="text-sm text-slate-400 mt-1">Driver ID: {{ driver.pk }}</p>
   </div>
-  <div class="flex gap-3">
+  <div class="flex flex-wrap gap-3">
     <a href="{% url 'driver_update' driver.pk %}"
       class="bg-slate-800 text-slate-200 hover:text-slate-100 px-4 py-2 border border-slate-600 rounded-xl text-sm font-medium transition">Edit
       Driver</a>
     <a href="{% url 'driver_list' %}"
       class="bg-surface text-brand-light px-4 py-2 border border-brand-light/20 rounded-xl text-sm font-medium hover:bg-brand-light/10 transition">Back
       to List</a>
+    <a href="{% url 'driver_delete' driver.pk %}"
+      class="bg-red-500/10 text-red-400 hover:bg-red-500/20 px-4 py-2 border border-red-500/30 rounded-xl text-sm font-medium transition">Delete</a>
   </div>
 </div>
 
@@ -78,6 +80,7 @@
           <a href="{{ doc.document.url }}" target="_blank"
             class="text-sm font-medium text-brand-light hover:underline">{{ doc.name }}</a>
         </div>
+        <a href="{% url 'driver_document_delete' doc.pk %}" class="text-xs text-slate-400 hover:text-red-400 transition px-2 py-2">Delete</a>
       </li>
       {% endfor %}
     </ul>

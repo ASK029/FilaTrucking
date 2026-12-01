@@ -194,3 +194,16 @@
 - [X] Process the connected account's own messages like a group member's when the option is ticked (only in groups the admin enabled; sender = the account's own number, so a driver with that phone is assigned); off or unknown means off.
 - [X] Never process the bot's own replies again (remembered by text and by message id), so a reply cannot start a loop.
 - [X] Keep the option in the on-disk copy next to the enabled groups, so a restart while Django is down keeps it (the old copy format still loads, as "off").
+
+## Milestone 13: Delete in Every Module (QA-055)
+
+### Confirm page and rules
+- [X] One shared confirm page (`templates/confirm_delete.html`) and `ConfirmDeleteMixin` for every delete (POST + CSRF, login required, flash message afterwards); the six old unstyled/duplicated confirm templates are gone.
+- [X] Records with history stay protected: a customer, driver or vehicle that shipments, invoices, expenses, IFTA or maintenance point to is refused with a message naming what uses it (customer delete no longer raises a 500-prone `ValidationError`; the PROTECT foreign keys do the job).
+- [X] A shipment that is on an invoice cannot be deleted until it is removed from the invoice (it used to leave an orphaned invoice line). Invoices stay "drafts only".
+
+### Modules
+- [X] Delete buttons on the list row and the detail page of Customers, Shipments, Drivers and Vehicles; new `customer_delete` view.
+- [X] Delete link for driver documents (vehicle documents already had one); IFTA entries get a delete view and an Actions column.
+- [X] Settings > WhatsApp: "Clear activity log" and "Delete stored messages" (`POST /shipments/api/whatsapp/purge/`; shipments made from the messages are kept).
+- [X] Reports > Saved Statements: list of stored statement snapshots with a Delete button each.

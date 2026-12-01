@@ -1,0 +1,249 @@
+{
+  "steps": [
+    {
+      "step": "customer with history: refused",
+      "ok": true,
+      "url": "/customers/1/",
+      "message": "This customer has shipments or invoices and cannot be deleted. It is still used by: invoices, shipments."
+    },
+    {
+      "step": "driver with history: refused",
+      "ok": true,
+      "url": "/drivers/1/",
+      "message": "This driver has shipments or expenses (driver pay) and cannot be deleted. Set the driver to Inactive instead. It is still used by: shipments."
+    },
+    {
+      "step": "vehicle with history: refused",
+      "ok": true,
+      "url": "/vehicles/1/",
+      "message": "This truck has IFTA, maintenance, expense or shipment history and cannot be deleted. Set its status to Retired instead. It is still used by: IFTA Entries, maint"
+    },
+    {
+      "step": "invoiced shipment: refused",
+      "ok": true,
+      "url": "/shipments/1/",
+      "message": "This shipment is on invoice #1. Remove it from the invoice first, then delete it."
+    },
+    {
+      "step": "customer: Delete link on /customers/",
+      "ok": true
+    },
+    {
+      "step": "customer: confirm page",
+      "ok": true,
+      "title": "Delete customer?"
+    },
+    {
+      "step": "customer: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "customer: deleted + message",
+      "ok": true,
+      "message": "Customer “Empty Customer Co” deleted."
+    },
+    {
+      "step": "driver document: Delete link on /drivers/2/",
+      "ok": true
+    },
+    {
+      "step": "driver document: confirm page",
+      "ok": true,
+      "title": "Delete document?"
+    },
+    {
+      "step": "driver document: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "driver document: deleted + message",
+      "ok": true,
+      "message": "Document “Idle Driver – License” deleted."
+    },
+    {
+      "step": "driver: Delete link on /drivers/",
+      "ok": true
+    },
+    {
+      "step": "driver: confirm page",
+      "ok": true,
+      "title": "Delete driver?"
+    },
+    {
+      "step": "driver: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "driver: deleted + message",
+      "ok": true,
+      "message": "Driver “Idle Driver” deleted."
+    },
+    {
+      "step": "vehicle document: Delete link on /vehicles/2/",
+      "ok": true
+    },
+    {
+      "step": "vehicle document: confirm page",
+      "ok": true,
+      "title": "Delete document?"
+    },
+    {
+      "step": "vehicle document: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "vehicle document: deleted + message",
+      "ok": true,
+      "message": "Document “T-202 – Registration” deleted."
+    },
+    {
+      "step": "vehicle: Delete link on /vehicles/",
+      "ok": true
+    },
+    {
+      "step": "vehicle: confirm page",
+      "ok": true,
+      "title": "Delete truck?"
+    },
+    {
+      "step": "vehicle: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "vehicle: deleted + message",
+      "ok": true,
+      "message": "Truck “T-202” deleted."
+    },
+    {
+      "step": "shipment: Delete link on /shipments/",
+      "ok": true
+    },
+    {
+      "step": "shipment: confirm page",
+      "ok": true,
+      "title": "Delete shipment?"
+    },
+    {
+      "step": "shipment: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "shipment: deleted + message",
+      "ok": true,
+      "message": "Shipment “Shipment #2 – C2 (Acme Shipping Line)” deleted."
+    },
+    {
+      "step": "expense: Delete link on /expenses/",
+      "ok": true
+    },
+    {
+      "step": "expense: confirm page",
+      "ok": true,
+      "title": "Delete expense?"
+    },
+    {
+      "step": "expense: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "expense: deleted + message",
+      "ok": true,
+      "message": "Expense “OTHER – $55.00 (2026-01-05)” deleted."
+    },
+    {
+      "step": "maintenance: Delete link on /vehicles/maintenance/",
+      "ok": true
+    },
+    {
+      "step": "maintenance: confirm page",
+      "ok": true,
+      "title": "Delete maintenance log?"
+    },
+    {
+      "step": "maintenance: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "maintenance: deleted + message",
+      "ok": true,
+      "message": "Maintenance log “Maintenance object (1)” deleted."
+    },
+    {
+      "step": "IFTA entry: Delete link on /vehicles/ifta/logs/",
+      "ok": true
+    },
+    {
+      "step": "IFTA entry: confirm page",
+      "ok": true,
+      "title": "Delete IFTA entry?"
+    },
+    {
+      "step": "IFTA entry: Cancel keeps it",
+      "ok": true
+    },
+    {
+      "step": "IFTA entry: deleted + message",
+      "ok": true,
+      "message": "IFTA entry “1XKYD49X0LJ000001 – January 2026 – IL” deleted."
+    },
+    {
+      "step": "detail /customers/1/ has Delete",
+      "ok": true
+    },
+    {
+      "step": "detail /shipments/1/ has Delete",
+      "ok": true
+    },
+    {
+      "step": "detail /drivers/1/ has Delete",
+      "ok": true
+    },
+    {
+      "step": "detail /vehicles/1/ has Delete",
+      "ok": true
+    },
+    {
+      "step": "invoice: deleted",
+      "ok": true,
+      "dialog": "Delete invoice #1? Shipments will be restored to confirmed."
+    },
+    {
+      "step": "saved statement: deleted",
+      "ok": true,
+      "dialog": "Delete the saved Monthly statement 2026-01?"
+    },
+    {
+      "step": "saved statement: list empty",
+      "ok": true
+    },
+    {
+      "step": "whatsapp: log row shown",
+      "ok": true
+    },
+    {
+      "step": "whatsapp: log cleared",
+      "ok": true,
+      "dialog": "Clear the whole activity log? This cannot be undone."
+    },
+    {
+      "step": "whatsapp: messages delete asked first",
+      "ok": true
+    },
+    {
+      "step": "whatsapp: messages note logged",
+      "ok": true
+    },
+    {
+      "step": "phone 375: no horizontal overflow",
+      "ok": true,
+      "overflowing": []
+    },
+    {
+      "step": "no console errors",
+      "ok": true,
+      "errors": []
+    }
+  ],
+  "failures": [],
+  "consoleErrors": []
+}

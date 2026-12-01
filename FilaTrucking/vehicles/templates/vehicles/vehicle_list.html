@@ -86,7 +86,9 @@
             <a href="{% url 'vehicle_detail' vehicle.pk %}"
               class="text-brand-light hover:text-accent font-medium text-sm mr-3 transition-colors">View</a>
             <a href="{% url 'vehicle_update' vehicle.pk %}"
-              class="text-slate-400 hover:text-slate-200 font-medium text-sm transition-colors">Edit</a>
+              class="text-slate-400 hover:text-slate-200 font-medium text-sm mr-3 transition-colors">Edit</a>
+            <a href="{% url 'vehicle_delete' vehicle.pk %}"
+              class="text-red-400 hover:text-red-300 font-medium text-sm transition-colors">Delete</a>
           </td>
         </tr>
         {% empty %}
